@@ -1,5 +1,5 @@
 # practica_puntos_histogramas.py — Práctica guiada 4b-bis (Python)
-# Completa los pasos marcados con TODO. Ejecuta desde la raíz del repositorio:
+# Análisis completo por pasos. Ejecuta desde la raíz del repositorio:
 #   python scripts/practica_puntos_histogramas.py
 #
 # Requiere: pandas, numpy, matplotlib.
@@ -37,17 +37,42 @@ def guardar(fig, nombre):
 
 def main():
     # ------------------------------------------------------------------
-    # TODO 1: carga data/ventas_express.csv en `ventas`
+    # PASO 1: carga data/ventas_express.csv en `ventas`
     #         Imprime shape, dtypes y las primeras filas.
     #         Pista: pd.read_csv("data/ventas_express.csv")
     # ------------------------------------------------------------------
+    ventas = pd.read_csv("data/ventas_express.csv")
+    print("Dimensiones:", ventas.shape)
+    print(ventas.dtypes)
+    print(ventas.head())
+    print("Valores faltantes por columna:")
+    print(ventas.isna().sum())
 
     # ------------------------------------------------------------------
-    # TODO 2: tablas resumen por tienda y por tipo_dia
+    # PASO 2: tablas resumen por tienda y por tipo_dia
     #         Columnas: count, mean, median, std, min, max.
     #         Verifica: 120 registros; 30 por tienda; 80 laborables + 40 de fin de semana.
     #         Pista: ventas.groupby("tienda")["ventas"].agg([...])
     # ------------------------------------------------------------------
+    medidas = ["count", "mean", "median", "std", "min", "max"]
+    resumen_tienda = (
+        ventas.groupby("tienda")["ventas"].agg(medidas)
+        .sort_values("median", ascending=False)
+    )
+    resumen_tipo = ventas.groupby("tipo_dia")["ventas"].agg(medidas)
+    resumen_total = ventas["ventas"].agg(medidas)
+    print("\nResumen por tienda (USD):\n", resumen_tienda.round(2))
+    print("\nResumen por tipo de día (USD):\n", resumen_tipo.round(2))
+    print("\nResumen de todos los días (USD):\n", resumen_total.round(2))
+
+    # Si alguna verificación no cierra, el script se detiene aquí.
+    assert len(ventas) == 120
+    assert ventas["tienda"].nunique() == 4
+    assert (ventas.groupby("tienda")["fecha"].nunique() == 30).all()
+    assert (ventas["tipo_dia"] == "Laborable").sum() == 80
+    assert (ventas["tipo_dia"] == "Fin de semana").sum() == 40
+    assert ventas.isna().sum().sum() == 0
+    print("\nVerificación correcta: 120 registros, 30 por tienda, 80/40, sin faltantes")
 
     # ------------------------------------------------------------------
     # TODO 3: gráfico de puntos por tienda
