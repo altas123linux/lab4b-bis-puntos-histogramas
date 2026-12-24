@@ -149,11 +149,24 @@ def main():
         guardar(fig, f"hist_bins{b}")
 
     # ------------------------------------------------------------------
-    # TODO 6: histograma elegido (20 intervalos) con media y mediana
+    # PASO 6: histograma elegido (20 intervalos) con media y mediana
     #         - ax.axvline para la media (línea sólida) y la mediana (discontinua).
     #         - Leyenda con los valores redondeados.
     #         - Guardar "hist_bins20".
     # ------------------------------------------------------------------
+    media, mediana = ventas["ventas"].mean(), ventas["ventas"].median()
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.hist(ventas["ventas"], bins=20, range=limites, color=AZUL, edgecolor="white")
+    ax.axvline(media, color=ORO, linewidth=2, label=f"Media: {media:.0f} USD")
+    ax.axvline(mediana, color=ORO, linewidth=2, linestyle="--",
+               label=f"Mediana: {mediana:.0f} USD")
+    ax.set_xlim(0, 4000)
+    ax.set_title("Distribución de las ventas diarias (20 intervalos)")
+    ax.set_xlabel("Ventas diarias (USD)")
+    ax.set_ylabel("Días")
+    ax.legend(frameon=False, loc="upper right")
+    ax.spines[["top", "right"]].set_visible(False)
+    guardar(fig, "hist_bins20")
 
     # ------------------------------------------------------------------
     # TODO 7: histograma por tipo de día (dos paneles)
