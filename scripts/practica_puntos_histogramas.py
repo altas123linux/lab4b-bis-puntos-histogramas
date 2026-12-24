@@ -108,11 +108,28 @@ def main():
     guardar(fig, "puntos_ventas_tienda")
 
     # ------------------------------------------------------------------
-    # TODO 4: los mismos puntos, coloreados por tipo_dia
+    # PASO 4: los mismos puntos, coloreados por tipo_dia
     #         - Un color por tipo de día (AZUL laborable, ORO fin de semana).
     #         - Leyenda con el título "Tipo de día"; mismo orden de tiendas y mismo jitter.
     #         - Guardar "puntos_ventas_tipo_dia".
     # ------------------------------------------------------------------
+    colores = {"Laborable": AZUL, "Fin de semana": ORO}
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.scatter(x + jitter, ventas["ventas"], c=ventas["tipo_dia"].map(colores),
+               alpha=0.65, s=28, linewidths=0)
+    marcas = [
+        Line2D([], [], marker="o", linestyle="", color=color, alpha=0.8, label=tipo)
+        for tipo, color in colores.items()
+    ]
+    ax.set_xticks(range(len(orden)), orden)
+    ax.set_xlim(-0.5, len(orden) - 0.3)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas diarias por tienda y tipo de día")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+    ax.legend(handles=marcas, title="Tipo de día", frameon=False, loc="upper right")
+    ax.spines[["top", "right"]].set_visible(False)
+    guardar(fig, "puntos_ventas_tipo_dia")
 
     # ------------------------------------------------------------------
     # TODO 5: histogramas de 10 y 40 intervalos
