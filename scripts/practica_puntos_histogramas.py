@@ -193,12 +193,28 @@ def main():
     guardar(fig, "hist_por_tipo_dia")
 
     # ------------------------------------------------------------------
-    # TODO 8: verificación final
+    # PASO 8: verificación final
     #         - Imprime los conteos por bin para 10, 20 y 40
     #           (np.histogram con el mismo range).
     #         - Imprime los 3 valores más bajos y los 3 más altos con su fecha.
     #         - Confirma que hay 6 gráficos en figuras/.
     # ------------------------------------------------------------------
+    for b in (10, 20, 40):
+        conteos, _ = np.histogram(ventas["ventas"], bins=b, range=limites)
+        ancho = (limites[1] - limites[0]) / b
+        print(f"\n{b} intervalos (ancho {ancho:.1f} USD): {conteos.tolist()}")
+        assert conteos.sum() == 120
+
+    columnas = ["fecha", "dia_semana", "tienda", "tipo_dia", "ventas"]
+    print("\nTres valores más bajos:\n", ventas.nsmallest(3, "ventas")[columnas])
+    print("\nTres valores más altos:\n", ventas.nlargest(3, "ventas")[columnas])
+    laborables = ventas[ventas["tipo_dia"] == "Laborable"]
+    print("\nLaborable más alto:\n", laborables.nlargest(1, "ventas")[columnas])
+
+    esperadas = ["puntos_ventas_tienda", "puntos_ventas_tipo_dia", "hist_bins10",
+                 "hist_bins20", "hist_bins40", "hist_por_tipo_dia"]
+    assert all((SALIDA / f"{nombre}.png").exists() for nombre in esperadas)
+    print(f"\nGráficos guardados: {len(esperadas)}")
 
     print(f"Listo: revisa los gráficos en {SALIDA}/")
 
