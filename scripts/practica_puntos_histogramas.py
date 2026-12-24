@@ -75,7 +75,7 @@ def main():
     print("\nVerificación correcta: 120 registros, 30 por tienda, 80/40, sin faltantes")
 
     # ------------------------------------------------------------------
-    # TODO 3: gráfico de puntos por tienda
+    # PASO 3: gráfico de puntos por tienda
     #         - Ordena las tiendas por mediana descendente.
     #         - Un punto por observación: ax.scatter(x + jitter, ventas)
     #         - Jitter reproducible: rng = np.random.default_rng(7)
@@ -84,6 +84,28 @@ def main():
     #         - Título, xlabel "Tienda", ylabel "Ventas diarias (USD)", ylim (0, 4000).
     #         - Leyenda con la mediana; guardar "puntos_ventas_tienda".
     # ------------------------------------------------------------------
+    orden = resumen_tienda.index.tolist()
+    posicion = {tienda: i for i, tienda in enumerate(orden)}
+    x = ventas["tienda"].map(posicion).to_numpy()
+    rng = np.random.default_rng(7)  # semilla fija: el jitter siempre sale igual
+    jitter = rng.uniform(-0.16, 0.16, size=len(ventas))
+
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.scatter(x + jitter, ventas["ventas"], color=AZUL, alpha=0.65, s=28, linewidths=0)
+    for tienda, i in posicion.items():
+        mediana = resumen_tienda.loc[tienda, "median"]
+        ax.hlines(mediana, i - 0.28, i + 0.28, color=ORO, linewidth=2.5,
+                  label="Mediana de la tienda" if i == 0 else None)
+        ax.text(i + 0.31, mediana, f"{mediana:.0f}", color=ORO, va="center", fontsize=9)
+    ax.set_xticks(range(len(orden)), orden)
+    ax.set_xlim(-0.5, len(orden) - 0.3)
+    ax.set_ylim(0, 4000)
+    ax.set_title("Ventas diarias por tienda: un punto por día")
+    ax.set_xlabel("Tienda")
+    ax.set_ylabel("Ventas diarias (USD)")
+    ax.legend(frameon=False, loc="upper right")
+    ax.spines[["top", "right"]].set_visible(False)
+    guardar(fig, "puntos_ventas_tienda")
 
     # ------------------------------------------------------------------
     # TODO 4: los mismos puntos, coloreados por tipo_dia
