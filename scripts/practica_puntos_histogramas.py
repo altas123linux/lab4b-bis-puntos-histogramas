@@ -169,12 +169,28 @@ def main():
     guardar(fig, "hist_bins20")
 
     # ------------------------------------------------------------------
-    # TODO 7: histograma por tipo de día (dos paneles)
+    # PASO 7: histograma por tipo de día (dos paneles)
     #         - fig, axes = plt.subplots(1, 2, sharex=True, sharey=True)
     #         - Mismos bins (20) y el mismo range en los dos paneles.
     #         - Una línea vertical con la mediana de cada grupo.
     #         - Guardar "hist_por_tipo_dia".
     # ------------------------------------------------------------------
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4), sharex=True, sharey=True)
+    for ax, (tipo, color) in zip(axes, colores.items()):
+        grupo = ventas.loc[ventas["tipo_dia"] == tipo, "ventas"]
+        ax.hist(grupo, bins=20, range=limites, color=color, edgecolor="white")
+        ax.axvline(grupo.median(), color="#333333", linestyle="--", linewidth=1.8,
+                   label=f"Mediana: {grupo.median():.1f} USD".replace(".", ","))
+        ax.set_title(f"{tipo} (n = {len(grupo)})")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_xlim(0, 4000)
+        ax.set_ylim(0, 30)
+        # La leyenda va del lado libre para no tapar la línea de la mediana.
+        ax.legend(frameon=False, loc="upper right" if tipo == "Laborable" else "upper left")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Días")
+    fig.suptitle("Distribución de las ventas diarias por tipo de día")
+    guardar(fig, "hist_por_tipo_dia")
 
     # ------------------------------------------------------------------
     # TODO 8: verificación final
