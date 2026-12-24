@@ -132,11 +132,21 @@ def main():
     guardar(fig, "puntos_ventas_tipo_dia")
 
     # ------------------------------------------------------------------
-    # TODO 5: histogramas de 10 y 40 intervalos
+    # PASO 5: histogramas de 10 y 40 intervalos
     #         - Mismos límites en los dos: range=(ventas.min(), ventas.max()).
     #         - Título, xlabel "Ventas diarias (USD)", ylabel "Días", xlim (0, 4000).
     #         - Guardar "hist_bins10" y "hist_bins40".
     # ------------------------------------------------------------------
+    limites = (ventas["ventas"].min(), ventas["ventas"].max())
+    for b in (10, 40):
+        fig, ax = plt.subplots(figsize=(7, 4.2))
+        ax.hist(ventas["ventas"], bins=b, range=limites, color=AZUL, edgecolor="white")
+        ax.set_xlim(0, 4000)
+        ax.set_title(f"Distribución de las ventas diarias ({b} intervalos)")
+        ax.set_xlabel("Ventas diarias (USD)")
+        ax.set_ylabel("Días")
+        ax.spines[["top", "right"]].set_visible(False)
+        guardar(fig, f"hist_bins{b}")
 
     # ------------------------------------------------------------------
     # TODO 6: histograma elegido (20 intervalos) con media y mediana
